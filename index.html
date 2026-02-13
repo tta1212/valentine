@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Be My Valentine 🦊❤️</title>
+  <style>
+    :root{
+      --bg1:#fff0f6; --card:rgba(255,255,255,.86); --text:#2b2b2b;
+      --yes:#2f9e44; --no:#e03131; --accent:#d6336c;
+      --shadow:0 12px 30px rgba(0,0,0,.12);
+      --radius:18px; --maxw:960px; --btnRadius:14px; --trans:220ms ease;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);
+      background: radial-gradient(circle at 20% 10%, #ffffff 0%, var(--bg1) 35%, #ffd6e7 100%);
+      display:flex; align-items:center; justify-content:center; padding:24px; overflow:hidden;
+    }
+    .sparkle{
+      position:absolute; inset:-80px; pointer-events:none; filter:blur(2px);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,.65), transparent 30%),
+        radial-gradient(circle at 80% 10%, rgba(255,255,255,.55), transparent 35%),
+        radial-gradient(circle at 70% 80%, rgba(255,255,255,.5), transparent 35%),
+        radial-gradient(circle at 20% 85%, rgba(255,255,255,.45), transparent 30%);
+      animation: floaty 8s ease-in-out infinite;
+    }
+    @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+
+    .app{width:min(var(--maxw),100%); position:relative; z-index:2;}
+    .card{
+      background:var(--card);
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      backdrop-filter: blur(10px);
+      position:relative; overflow:hidden;
+    }
+    .topRow{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;}
+    .pill{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      background:rgba(214,51,108,.12);
+      border:1px solid rgba(214,51,108,.18);
+      color:var(--accent);
+      user-select:none; white-space:nowrap;
+    }
+
+    #view{min-height:520px}
+    .title{font-size:clamp(26px,3.2vw,40px); margin:8px 0 10px; text-align:center; letter-spacing:-0.02em;}
+    .sub{margin:0 0 10px; text-align:center; opacity:.9; line-height:1.4; font-size:16px;}
+    .scene{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:12px; padding:10px; max-height:80vh; overflow-y:auto;}
+    .btnRow{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin-top:10px;}
+    button{
+      border:none; border-radius:var(--btnRadius);
+      padding:12px 16px; font-weight:900; cursor:pointer;
+      transition: transform var(--trans), filter var(--trans), opacity var(--trans);
+      box-shadow:0 10px 18px rgba(0,0,0,.10);
+      user-select:none;
+    }
+    button:active{transform:translateY(1px) scale(.99)}
+    .btnYes{background:linear-gradient(135deg,#40c057,var(--yes)); color:#fff; font-size:18px; min-width:140px;}
+    .btnNo{background:linear-gradient(135deg,#ff6b6b,var(--no)); color:#fff; font-size:18px; min-width:140px;}
+    .backBtn{margin-top:14px; background:rgba(255,255,255,.9); border:1px solid rgba(0,0,0,.10); color:#222; box-shadow:none; font-weight:900;}
+    .divider{height:1px; background:rgba(0,0,0,.08); margin:16px 0; width:min(680px,96%);}
+    .tinyNote{font-size:13px; text-align:center; opacity:.75; margin-top:10px;}
+    .footer{text-align:center; font-size:12px; opacity:.6; margin-top:10px;}
+
+    .fullYes .btnNo{opacity:.1; transform:scale(.4)}
+    .fullYes .btnYes{width:min(900px,96%); font-size:26px; padding:20px 18px}
+    .scaleYes{transform:scale(var(--yesScale))}
+    .scaleNo{transform:scale(var(--noScale)); opacity:var(--noOpacity)}
+
+    /* Sticker stage */
+    .stickerStage{
+      position:relative;
+      width:min(420px, 82vw);
+      height:min(420px, 82vw);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .sticker{
+      width:100%; height:100%;
+      object-fit:contain;
+      filter: drop-shadow(0 14px 18px rgba(0,0,0,.12));
+      user-select:none; -webkit-user-drag:none;
+      transform-origin:center;
+    }
+    .bounce{animation:bounce 1.35s ease-in-out infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .wobble{animation:wobble 1.1s ease-in-out infinite;}
+    @keyframes wobble{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-6px)}}
+    .shake{animation:shake .55s linear infinite;}
+    @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+    .pulse{animation:pulse 1.1s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+    /* Ask overlays */
+    .heartHug{position:absolute; font-size:80px; transform: translate(18px, 40px) rotate(-8deg); animation: hugPulse 1.1s ease-in-out infinite; filter: drop-shadow(0 10px 16px rgba(0,0,0,.12)); user-select:none;}
+    @keyframes hugPulse{0%,100%{transform:translate(18px,40px) rotate(-8deg) scale(1)}50%{transform:translate(18px,40px) rotate(-8deg) scale(1.08)}}
+    .cloud{position:absolute; top:-10px; left:50%; transform:translateX(-50%); font-size:92px; opacity:.95; animation: cloudFloat 1.8s ease-in-out infinite; pointer-events:none;}
+    @keyframes cloudFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+    .raindrop{position:absolute; top:26%; width:8px; height:18px; border-radius:999px; background: rgba(90,180,255,.75); animation: rain 900ms linear infinite; pointer-events:none;}
+    @keyframes rain{from{transform:translateY(-10px); opacity:0}15%{opacity:1}to{transform:translateY(250px); opacity:0}}
+    .tear{position:absolute; width:10px; height:14px; border-radius:999px; background: rgba(90,180,255,.85); top:62%; animation: tearDrop 900ms ease-in-out infinite; pointer-events:none;}
+    @keyframes tearDrop{0%{transform:translateY(0); opacity:.0}20%{opacity:1}100%{transform:translateY(40px); opacity:0}}
+    .hmphBubble{position:absolute; top:18px; left:20px; background:rgba(255,255,255,.92); border:1px solid rgba(0,0,0,.10); border-radius:999px; padding:8px 12px; font-weight:1000; box-shadow:0 10px 18px rgba(0,0,0,.08); animation: pop 900ms ease-in-out infinite;}
+    @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    .angerMark{position:absolute; top:18px; right:22px; font-size:42px; animation: pop 700ms ease-in-out infinite; user-select:none;}
+    .heartFloat{position:absolute; font-size:34px; animation: floatUp 1.6s ease-in-out infinite; opacity:0; user-select:none; pointer-events:none;}
+    @keyframes floatUp{0%{transform:translateY(40px) scale(.9); opacity:0}20%{opacity:1}100%{transform:translateY(-120px) scale(1.1); opacity:0}}
+
+    /* Menu couple */
+    .couple{
+      position:relative;
+      width:min(740px, 98%);
+      height:340px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:18px;
+      margin: 0 auto;
+    }
+    .char{position:relative; width:48%; height:100%; display:flex; align-items:flex-end; justify-content:center;}
+    .bodyImg{width:100%; height:auto; max-height:100%; object-fit:contain; filter: drop-shadow(0 14px 18px rgba(0,0,0,.12)); user-select:none; -webkit-user-drag:none;}
+
+    /* NEW: face overlay fully covers original face area */
+    .faceCover{
+      position:absolute;
+      top:1px;
+      width:45%;              /* bigger than before */
+      height:auto;
+      object-fit:contain;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,.10));
+      user-select:none; -webkit-user-drag:none;
+      animation:none;         /* no movement */
+      pointer-events:none;
+    }
+    /* tweak separately if needed */
+    .foxFace{ left:19.5%; }
+    .dogFace{ left:15%; }
+
+    .kissParticle{position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); font-size:34px; animation: kissFly 1.2s ease-in-out infinite; opacity:0; pointer-events:none; user-select:none;}
+    @keyframes kissFly{0%{transform:translate(-50%,-50%) scale(.8); opacity:0}20%{opacity:1}100%{transform:translate(-50%,-120px) scale(1.1); opacity:0}}
+
+    .menuBtns{display:flex; flex-direction:column; gap:10px; width:min(520px,95%); margin:0 auto; position:relative;}
+    .menuBtns button{width:100%; font-size:16px; padding:14px 16px; background:rgba(255,255,255,.9); color:#222; border:1px solid rgba(0,0,0,.08); box-shadow:0 10px 18px rgba(0,0,0,.08);}
+    .secretBtn{background:linear-gradient(135deg,#845ef7,#5f3dc4)!important; color:#fff!important; border:none!important;}
+
+    /* Date layout */
+    .dateLine{display:grid; grid-template-columns:repeat(5, 1fr); align-items:end; gap:10px; width:min(920px, 98%); margin:0 auto;}
+    .slot{display:flex; justify-content:center; align-items:flex-end; min-height:175px; position:relative;}
+    .miniSticker{width:min(170px, 18vw); height:min(170px, 18vw); object-fit:contain; filter: drop-shadow(0 14px 18px rgba(0,0,0,.12)); user-select:none; -webkit-user-drag:none;}
+    .food img{width:min(140px, 16vw); height:auto; transition: opacity var(--trans), transform var(--trans); filter: drop-shadow(0 12px 16px rgba(0,0,0,.12));}
+    .food.eaten img{opacity:0; transform:scale(.92);} /* NEW: disappear fully */
+    .speech{position:absolute; right:4%; bottom:58%; background: rgba(255,255,255,.92); border:1px solid rgba(0,0,0,.10); border-radius: 16px; padding:10px 12px; font-weight:1000; box-shadow:0 10px 18px rgba(0,0,0,.08); animation: pop 900ms ease-in-out infinite; user-select:none;}
+
+    /* Bouquet overlay */
+    .bouquetOverlay{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(255,240,246,.45); backdrop-filter: blur(6px); z-index:999;}
+    .bouquetCard{width:min(420px, 86vw); height:min(420px, 86vw); display:flex; align-items:center; justify-content:center; border-radius:26px; cursor:pointer; animation: zoomIn 900ms ease forwards;}
+    @keyframes zoomIn{from{transform:scale(.7); opacity:0}to{transform:scale(1.2); opacity:1}}
+    .bouquetCard img{width:100%; height:100%; object-fit:contain; filter: drop-shadow(0 18px 28px rgba(0,0,0,.16)); user-select:none; -webkit-user-drag:none;}
+
+    /* Flowers rain on menu */
+    .fallOverlay{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:50;}
+    .fallFlower{position:absolute; top:-60px; width:46px; height:46px; background: url("assets/flowers.png") center/contain no-repeat; opacity:0; animation: fall 2.8s linear infinite;}
+    @keyframes fall{0%{transform:translateY(-50px) rotate(0deg); opacity:0;}10%{opacity:.95}100%{transform:translateY(560px) rotate(260deg); opacity:0;}}
+
+    /* Toast */
+    .toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background: rgba(0,0,0,.78); color:#fff; padding:10px 12px; border-radius:999px; font-size:14px; opacity:0; pointer-events:none; transition: opacity var(--trans), transform var(--trans); z-index:9999; max-width:92vw; text-align:center;}
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+    /* Modal */
+    .modalOverlay{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:18px; z-index:9999;}
+    .modalOverlay.show{display:flex;}
+    .modal{width:min(680px, 100%); background:rgba(255,255,255,.95); border-radius:18px; box-shadow:var(--shadow); padding:18px; border:1px solid rgba(0,0,0,.08); max-height: 80vh; overflow-y: auto;}
+    .modal h3{margin:0 0 10px}
+    .modal p{margin:0 0 12px; line-height:1.55}
+    .modal .closeRow{display:flex; justify-content:flex-end; gap:10px; margin-top:10px; position: sticky; bottom: 0; background: white; padding-top: 10px;}
+    .modal input{width:100%; padding:14px; border-radius:14px; border:1px solid rgba(0,0,0,.18); font-size:18px; outline:none;}
+  </style>
+</head>
+
+<body>
+  <div class="sparkle"></div>
+
+  <div class="app">
+    <div class="card" id="card">
+      <div class="topRow">
+        <div class="pill" id="musicPill">🔈 Tap anywhere to start music</div>
+        <div class="pill" id="progressPill">Progress: 0/4</div>
+      </div>
+      <div id="view"></div>
+      <div class="footer">Made with 🦊❤️</div>
+    </div>
+  </div>
+
+  <audio id="bgm" loop preload="auto"><source src="audio/bg1.mp3" type="audio/mpeg"></audio>
+  <div class="toast" id="toast"></div>
+
+  <div class="modalOverlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div id="modalContent"></div>
+      <div class="closeRow" id="modalButtons"></div>
+    </div>
+  </div>
+
+<script>
+/* ===== Text ===== */
+const herName = "Imane";
+const loveList = [
+  "Your smile",
+  "You make me feel calm and safe",
+  "Your kindness",
+  "Your meanness",
+  "How you laugh at my stupid jokes",
+  "Your ambition and the way you try",
+  "Your face",
+  "Your brain",
+  "Your lips",
+  "Your eyes",
+  "Your voice",
+  "The way you talk",
+  "                      You            ",
+];
+const feelingsMessage = `
+
+I had a crush on you when I first saw you I didnt wanna
+talk to you because of how you look as a felt that this was
+childish and immature and I have to have a reason to talk to you
+as a felt loving you just because of your looks make me no better 
+than any other man. When we started talking everyday in decamber2024/january2025 
+I relized that I started devolping a real crush towords you I didnt know my 
+emotions at that time as you know that I have a diffecult relationship with
+how I proccess and understand my feeling but I felt something strange. Everytime
+we talked I felt safer everytime I we didnt talk I was missing you and thinking about
+you. I even daydreamed about us meeting and having fun. I think you remember as I was 
+always planning with you about our trip. we did everything together; music, talks, even
+talking about strange stuff hhhhhhhh. I remember our first call and I am still wondering 
+how did it take 3 hours?!. I honestly loved it so so much. Your voice, your laughts, your
+concerns, your little words of care. If I have to choose I think this was the point
+where my big crush of you my sweetie turned into love. I will admit it. I didnt 
+relize it at the time but my body did! I was weirdly happy than usual. I woke up
+happy which never happened. I was in euphoria for a week. it was strange. I tried 
+to act normal around you but I couldnt. my hints where more, your hints where more. I
+then dreamt of you. about you not wanting me, about you being near me but me not relizing it
+and it hit me. I love you!. and I love you so much at that. From that point I felt pressure 
+I started thinking "rationally" because that is the way I comfort myself. but it didnt help
+I wanted you so bad that I started challenging myself. it took a while I know. but,
+it ended with me being with you. so I never regreted not rushing it. and I am happy that I am
+Your Man.
+
+Happy Valentine’s Day and Happy Birthday Imane, I love you ❤️
+`.trim();
+const secretFinalMessage = `
+you made it! you found my secret message 6r6a(fart(zwainat el zwinat))
+
+this is my love letter for you. It is a strange way of showing love I know
+but this is how I express my love. By trying to always be with you. By showing my 
+intrests and my inner thought. by doing things to you. I never talked to anyone deeply about my inner thoughts
+My real dreams my insecurities my own world. I always just throwed hints or showed them
+shallowly. To me it was very very hard to be vulnarble. Not only did my own personality
+prevented me from doing so, even my exprences and people around me taught me to be 
+"strong" to keep things to myself in order not to hurt myself and others or because 
+people or me didnt care enough to share them. I always had diffeculties expressing my feelings
+(still am). But since meeting you I felt free. Not only can I be myself and present myself
+in the way I want to, I am also learning new ways to express myself with you. I started
+redescovring myself thanks to you. I started trying to be less blunt and show my love with words
+I and you challenged ourselfs sometimes by conflect, relizing our mistakes or fighting. 
+But we stuck together even when times felt diffecult or when we seprated. I want to be
+the best for you and I will always try to. I know sometimes you dont like me saying I will try.
+But I mean it. not that I am just throwing it around. No, I mean that I want to do it 
+but sometimes I will have a hard time. however I will not take it as an excuse for my
+actions and I will relize it. apologize and try again until I dont have to try and I will
+just be the best(I know I am already the best 😜) but I wanna be more than that. 
+
+Thank you for being with me. Thank you for making me better. Thank you for making me relize who I am
+Than you.
+
+Happy Birthday my perfect pretty princess,
+I love you, ${herName}. ❤️🦊
+
+(Thank you for playing!)
+`.trim();
+const nicknameHint = "It’s your first nickname 💨😉";
+
+/* ===== Assets ===== */
+const A = {
+  fox:"assets/fox.png", foxsad:"assets/foxsad.png", foxangry:"assets/foxangry.png", foxhappy:"assets/foxhappy.png",
+  foxbody:"assets/foxbody.png", foxeat:"assets/foxeat.png", foxkiss:"assets/foxkiss.png", foxlaugh:"assets/foxlaugh.png",
+  dog:"assets/dog.png", dogbody:"assets/dogbody.png", dogeat:"assets/dogeat.png", dogkiss:"assets/dogkiss.png",
+  doglove:"assets/doglove.png", dogflirt:"assets/dogflirt.png",
+  mango:"assets/mangoice.png", cake:"assets/choccake.png", tea:"assets/tea.png", flowers:"assets/flowers.png"
+};
+
+/* ===== Music ===== */
+const tracks = { intro:"audio/bg1.mp3", yay:"audio/bg2.mp3", date:"audio/bg3.mp3" };
+const bgm = document.getElementById("bgm");
+const musicPill = document.getElementById("musicPill");
+let musicStarted=false, currentTrack=null;
+function setTrack(src){ const s=bgm.querySelector("source"); s.src=src; bgm.load(); }
+async function tryStartMusic(){ try{ if(currentTrack === "intro"){ bgm.currentTime = 6;}await bgm.play(); musicStarted=true; musicPill.textContent="🎵 Music playing"; }catch(e){ musicPill.textContent="🔈 Tap anywhere to start music"; } }
+function switchMusic(which){ if(currentTrack===which) return; currentTrack=which; setTrack(tracks[which]||tracks.intro); musicStarted=false; tryStartMusic(); }
+switchMusic("intro");
+document.addEventListener("pointerdown",()=>{ if(!musicStarted) tryStartMusic(); },{once:false});
+
+/* ===== State ===== */
+const state = {
+  route:"ask", noCount:0,
+  visited:{ yay:false, love:false, feelings:false, date:false },
+  secretUnlocked:false,
+  giftToastShown:false,
+  menuFlowerRain:false,
+  menuFlowerUntil:0,
+  dateGame:{
+    eaten:0,                 // 0..3
+    stage:"eating",          // eating | kiss | showflowers | bouquet
+    cakeAnnounced:false
+  }
+};
+
+const view=document.getElementById("view");
+const card=document.getElementById("card");
+const toast=document.getElementById("toast");
+const progressPill=document.getElementById("progressPill");
+
+/* ===== Helpers ===== */
+function showToast(msg){ toast.textContent=msg; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"), 2600); }
+function escapeHtml(str){ return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+
+/* ===== Modal ===== */
+const modalOverlay=document.getElementById("modalOverlay");
+const modalContent=document.getElementById("modalContent");
+const modalButtons=document.getElementById("modalButtons");
+function openModal(html, buttons){
+  modalContent.innerHTML=html; modalButtons.innerHTML="";
+  buttons.forEach(b=>{
+    const btn=document.createElement("button");
+    btn.textContent=b.label;
+    btn.style.background=b.kind==="primary"?"linear-gradient(135deg,#40c057,#2f9e44)":"rgba(255,255,255,.9)";
+    btn.style.color=b.kind==="primary"?"white":"#222";
+    btn.style.border=b.kind==="primary"?"none":"1px solid rgba(0,0,0,.12)";
+    btn.style.boxShadow=b.kind==="primary"?"0 10px 18px rgba(0,0,0,.10)":"none";
+    btn.onclick=b.onClick;
+    modalButtons.appendChild(btn);
+  });
+  modalOverlay.classList.add("show");
+}
+function closeModal(){ modalOverlay.classList.remove("show"); }
+modalOverlay.addEventListener("click",e=>{ if(e.target===modalOverlay) closeModal(); });
+
+/* ===== Progress ===== */
+function progressCount(){ let c=0; if(state.visited.yay)c++; if(state.visited.love)c++; if(state.visited.feelings)c++; if(state.visited.date)c++; return c; }
+function updateProgress(){ progressPill.textContent=`Progress: ${progressCount()}/4`; }
+function maybeRevealSecret(){ if(state.visited.yay && state.visited.love && state.visited.feelings && state.visited.date) state.secretUnlocked=true; }
+
+/* ===== Route enter music ===== */
+let lastRoute=null;
+function onRouteEnter(r){
+  if(r===lastRoute) return;
+  if(r==="ask") switchMusic("intro");
+  if(r==="yay") switchMusic("yay");
+  lastRoute=r;
+}
+
+/* ===== Render ===== */
+function render(){
+  onRouteEnter(state.route);
+  updateProgress();
+  maybeRevealSecret();
+
+  if(state.route==="ask") return renderAsk();
+  if(state.route==="yay") return renderYay();
+  if(state.route==="love") return renderLove();
+  if(state.route==="feelings") return renderFeelings();
+  if(state.route==="date") return renderDate();
+  if(state.route==="secret") return renderSecret();
+  view.innerHTML="<p>Unknown route</p>";
+}
+
+/* ===== Ask ===== */
+function renderAsk(){
+  const n=state.noCount;
+  const msg = n===0 ? `Will you be my Valentine, ${herName}?`
+            : n===1 ? `No? That made me sad… 🥺`
+            : n===2 ? `Okay… hmph! 💢`
+            :          `I SAID you have no choice 🥰`;
+
+  const yesLabel = n>=3 ? "YES (obviously) ✅" : "Yes ✅";
+
+  const yesScale = n===0?1:n===1?1.25:n===2?1.55:1.9;
+  const noScale  = n===0?1:n===1?0.85:n===2?0.7:0.5;
+  const noOpacity = n>=3 ? 0.12 : 1.0;
+
+  card.classList.toggle("fullYes", n>=3);
+  card.style.setProperty("--yesScale", yesScale);
+  card.style.setProperty("--noScale", noScale);
+  card.style.setProperty("--noOpacity", noOpacity);
+
+  let src=A.fox, cls="bounce", overlays="";
+  if(n===0){ overlays+=`<div class="heartHug">❤️</div>`; }
+  else if(n===1){ src=A.foxsad; cls="wobble"; overlays+=`<div class="cloud">☁️</div>${rainMarkup()}${tearsMarkup()}`; }
+  else if(n===2){ src=A.foxangry; cls="shake"; overlays+=`<div class="hmphBubble">HMPH!</div><div class="angerMark">💢</div>`; }
+  else { src=A.foxhappy; cls="pulse"; overlays+=heartsMarkup(); }
+
+  view.innerHTML=`
+    <div class="scene">
+      <div class="title">${msg}</div>
+      <div class="stickerStage">
+        <img class="sticker ${cls}" src="${src}" alt="fox scene"/>
+        ${overlays}
+      </div>
+      <div class="btnRow">
+        <button class="btnYes scaleYes" id="yesBtn">${yesLabel}</button>
+        <button class="btnNo scaleNo" id="noBtn">No ❌</button>
+      </div>
+      <div class="tinyNote">Tap anywhere if music isn’t playing 🎵</div>
+    </div>`;
+  document.getElementById("yesBtn").onclick=()=>goYes();
+  document.getElementById("noBtn").onclick=()=>goNo();
+}
+function rainMarkup(){
+  let s=""; for(let i=0;i<10;i++){
+    const left=18+Math.random()*64;
+    const delay=(Math.random()*0.6).toFixed(2);
+    s+=`<div class="raindrop" style="left:${left}%; animation-delay:${delay}s;"></div>`;
+  } return s;
+}
+function tearsMarkup(){
+  return `<div class="tear" style="left:44%; animation-delay:0.0s;"></div>
+          <div class="tear" style="left:55%; animation-delay:0.25s;"></div>`;
+}
+function heartsMarkup(){
+  const spots=[{l:22,t:68,d:0.0},{l:32,t:72,d:0.2},{l:44,t:70,d:0.1},{l:56,t:72,d:0.25},{l:68,t:68,d:0.15},{l:28,t:78,d:0.35},{l:60,t:78,d:0.4},{l:48,t:80,d:0.3}];
+  return spots.map(p=>`<div class="heartFloat" style="left:${p.l}%; top:${p.t}%; animation-delay:${p.d}s;">💖</div>`).join("");
+}
+function goNo(){ state.noCount=Math.min(3,state.noCount+1); if(state.noCount===3) showToast("No button is… kinda pointless now 😌"); render(); }
+function goYes(){ state.route="yay"; state.visited.yay=true; showToast("YAYYYYYYYYYY 💖"); render(); }
+
+/* ===== Yay/Menu ===== */
+function renderYay(){
+  card.classList.remove("fullYes");
+  view.innerHTML=`
+    <div class="scene">
+      <div class="title">YAYYYYYYYYYY!!! 🎉</div>
+      <div class="sub">Now come here 😌💖</div>
+
+      <div class="couple">
+        <div class="char">
+          <img class="bodyImg" src="${A.foxbody}" alt="fox body"/>
+          <img class="faceCover foxFace" src="${A.foxhappy}" alt="fox face"/>
+        </div>
+
+        <div class="kissParticle">💋</div>
+        <div class="kissParticle" style="animation-delay:.3s;">💋</div>
+        <div class="kissParticle" style="animation-delay:.6s;">💖</div>
+
+        <div class="char">
+          <img class="bodyImg" src="${A.dogbody}" alt="dog body"/>
+          <img class="faceCover dogFace" src="${A.doglove}" alt="dog face"/>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="menuBtns">
+        ${menuFlowerRainMarkup()}
+        <button id="loveBtn">Why I love you 💌</button>
+        <button id="feelBtn">When did I realize my feelings? 💭</button>
+        <button id="dateBtn">Date 🍰🍦🍵</button>
+        <div id="secretSlot"></div>
+      </div>
+    </div>`;
+  document.getElementById("loveBtn").onclick=()=>{ state.route="love"; render(); };
+  document.getElementById("feelBtn").onclick=()=>{ state.route="feelings"; render(); };
+  document.getElementById("dateBtn").onclick=()=>{ state.route="date"; render(); };
+
+  const slot=document.getElementById("secretSlot");
+  if(state.secretUnlocked){
+    slot.innerHTML=`<button class="secretBtn" id="secretBtn">Secret 🤫</button>`;
+    document.getElementById("secretBtn").onclick=()=>{ state.route="secret"; render(); };
+  }
+}
+function menuFlowerRainMarkup(){
+  const now=Date.now();
+  const active = state.menuFlowerRain && now < state.menuFlowerUntil;
+  if(!active) return "";
+  let flowers="";
+  for(let i=0;i<12;i++){
+    const left=Math.floor(Math.random()*95);
+    const delay=(Math.random()*1.4).toFixed(2);
+    const dur=(2.2+Math.random()*1.6).toFixed(2);
+    flowers += `<div class="fallFlower" style="left:${left}%; animation-delay:${delay}s; animation-duration:${dur}s;"></div>`;
+  }
+  setTimeout(()=>{ state.menuFlowerRain=false; render(); }, 1200);
+  return `<div class="fallOverlay">${flowers}</div>`;
+}
+
+/* ===== Love ===== */
+function renderLove(){
+  state.visited.love=true;
+  view.innerHTML=`
+    <div class="scene">
+      <div class="title">Why I love you 💌</div>
+      <div class="stickerStage" style="height:320px; width:320px;">
+        <img class="sticker bounce" src="${A.foxhappy}" alt="fox happy"/>
+      </div>
+      <div class="card" style="width:min(680px,96%); padding:16px; border-radius:18px; border:1px solid rgba(0,0,0,.08); background:rgba(255,255,255,.8); max-height:60vh; overflow-y:auto;">
+        <ul style="margin:0; padding-left:22px; line-height:1.65;">
+          ${loveList.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}
+        </ul>
+      </div>
+      <button class="backBtn" id="back">⬅ Back</button>
+    </div>`;
+  document.getElementById("back").onclick=()=>{ state.route="yay"; render(); };
+}
+
+/* ===== Feelings ===== */
+function renderFeelings(){
+  state.visited.feelings=true;
+  openModal(`
+    <h3>When did I realize my feelings? 💭</h3>
+    <p style="white-space:pre-wrap">${escapeHtml(feelingsMessage)}</p>
+    <p style="opacity:.75; font-size:13px;">P.S. You’re my favorite person 🦊❤️</p>
+  `,[
+    {label:"Aww 🥺", kind:"primary", onClick:()=>closeModal()},
+    {label:"Back", kind:"secondary", onClick:()=>{ closeModal(); state.route="yay"; render(); }}
+  ]);
+  view.innerHTML=`
+    <div class="scene">
+      <div class="title">💭</div>
+      <div class="sub">I opened a message for you…</div>
+      <button class="backBtn" id="back">⬅ Back</button>
+    </div>`;
+  document.getElementById("back").onclick=()=>{ state.route="yay"; render(); };
+}
+
+/* ===== Date ===== */
+function renderDate(){
+  state.visited.date=true;
+
+  // bg2 while eating/kiss/showflowers; bg3 only when bouquet overlay is up
+  if(state.dateGame.stage==="bouquet") switchMusic("date");
+  else switchMusic("yay");
+
+  const eaten=state.dateGame.eaten; // 0..3
+  const mangoE=eaten>=1, cakeE=eaten>=2, teaE=eaten>=3;
+
+  // OPTIONAL change: fox replaces eaten slot (not floating above)
+  // We keep fox in column 1 while eating, and after each eat it moves into the eaten slot (2,3,4).
+  const foxCol = eaten===0 ? 1 : eaten===1 ? 2 : eaten===2 ? 3 : 4;
+
+  // show speech only once when cake becomes eaten
+  const showBirthday = cakeE && !state.dateGame.cakeAnnounced;
+
+  // Decide which fox/dog images
+  let foxSrc = "assets/foxeat.png";
+  let dogSrc = "assets/dogeat.png";
+
+  if(state.dateGame.stage==="kiss"){
+    foxSrc = "assets/foxkiss.png";
+    dogSrc = "assets/dogkiss.png";
+  } else if(state.dateGame.stage==="showflowers"){
+    foxSrc = "assets/foxlaugh.png";
+    dogSrc = "assets/dog.png"; // dog face + flowers “presenting”
+  } else if(state.dateGame.stage==="bouquet"){
+    foxSrc = "assets/foxlaugh.png";
+    dogSrc = "assets/dogflirt.png";
+  }
+
+  view.innerHTML=`
+    <div class="scene">
+      <div class="title">Our Date 🍰🍦🍵</div>
+      <div class="sub">Click the fox to eat (mango ice → chocolate cake → tea)</div>
+
+      <div style="position:relative; width:100%;">
+        ${showBirthday ? `<div class="speech">Happy birthday 🎂💖</div>` : ``}
+
+        <div class="dateLine">
+          <div class="slot" style="grid-column:${foxCol}">
+            <img class="miniSticker bounce" id="foxActor" src="${foxSrc}" alt="fox"/>
+          </div>
+
+          <div class="slot food ${mangoE ? "eaten":""}" style="grid-column:2">
+            <img src="assets/mangoice.png" alt="mango ice"/>
+          </div>
+
+          <div class="slot food ${cakeE ? "eaten":""}" style="grid-column:3">
+            <img src="assets/choccake.png" alt="chocolate cake"/>
+          </div>
+
+          <div class="slot food ${teaE ? "eaten":""}" style="grid-column:4">
+            ${teaCellHtml(teaE)}
+          </div>
+
+          <div class="slot" style="grid-column:5">
+            <img class="miniSticker bounce" id="dogActor" src="${dogSrc}" alt="dog"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="tinyNote">${dateHint()}</div>
+      <button class="backBtn" id="back">⬅ Back</button>
+    </div>`;
+
+  document.getElementById("back").onclick=()=>{ state.route="yay"; render(); };
+
+  document.getElementById("foxActor").onclick = () => {
+    // bouquet stage: ignore (overlay handles click)
+    if(state.dateGame.stage==="bouquet") return;
+
+    // if in kiss stage, ignore clicks (auto progresses)
+    if(state.dateGame.stage==="kiss") return;
+
+    // if showing flowers stage, ignore clicks
+    if(state.dateGame.stage==="showflowers") return;
+
+    // eating stage
+    state.dateGame.eaten = Math.min(3, state.dateGame.eaten + 1);
+
+    if(state.dateGame.eaten >= 2 && !state.dateGame.cakeAnnounced){
+      state.dateGame.cakeAnnounced = true;
+      showToast("Happy birthday 🎂💖");
+    } else {
+      showToast("nom nom 😋");
+    }
+
+    // finished all food: kiss for a few seconds then show flowers then bouquet overlay
+    if(state.dateGame.eaten >= 3){
+      state.dateGame.stage = "kiss";
+      render();
+
+      // kiss for 2.5s
+      setTimeout(() => {
+        state.dateGame.stage = "showflowers";
+        render();
+
+        // show dog+flowers + foxlaugh for 2s then bouquet overlay
+        setTimeout(() => {
+          state.dateGame.stage = "bouquet";
+          render();
+          showBouquetOverlay(); // dogflirt comes to viewer with flowers
+        }, 2000);
+
+      }, 2500);
+
+      return;
+    }
+
+    render();
+  };
+}
+
+function teaCellHtml(eaten){
+  const style = eaten ? "opacity:0; transform:scale(.92);" : "";
+  return `
+    <img src="assets/tea.png" alt="tea" style="${style}"
+      onerror="this.outerHTML='<div style=&quot;font-size:48px; opacity:${eaten?0.0:0.95};&quot;>🍵</div>';">
+  `;
+}
+
+function dateHint(){
+  if(state.dateGame.stage==="eating") return "Click the fox to eat 😋";
+  if(state.dateGame.stage==="kiss") return "Awww 😳💋";
+  if(state.dateGame.stage==="showflowers") return "A gift for you… 🌸";
+  return "Click the flowers 💐";
+}
+
+function showBouquetOverlay(){
+  switchMusic("date"); // bg3
+  const overlay=document.createElement("div");
+  overlay.className="bouquetOverlay";
+  overlay.innerHTML=`
+    <div class="bouquetCard" id="bouquetCard" title="Click me!">
+      <img src="assets/flowers.png" alt="flowers"/>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  document.getElementById("bouquetCard").onclick=()=>{
+    overlay.remove();
+    if(!state.giftToastShown){ showToast("I hope you liked the gift 💖"); state.giftToastShown=true; }
+    state.menuFlowerRain=true;
+    state.menuFlowerUntil=Date.now()+2200;
+    state.route="yay";
+    render();
+  };
+}
+
+/* ===== Secret ===== */
+function renderSecret(){
+  view.innerHTML=`
+    <div class="scene">
+      <div class="title">Secret 🤫</div>
+      <div class="sub">Enter the password:</div>
+
+      <div style="width:min(560px,95%); margin: 6px auto 0;">
+        <input id="pw" type="password" placeholder="Password..." autocomplete="off"
+               style="text-align:center; font-weight:900; letter-spacing:.06em;"/>
+        <div class="tinyNote" id="hint"></div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btnYes" id="submitPw">Unlock 🔓</button>
+        <button class="backBtn" id="back">⬅ Back</button>
+      </div>
+    </div>`;
+
+  document.getElementById("back").onclick=()=>{ state.route="yay"; render(); };
+
+  const pw=document.getElementById("pw");
+  pw.focus();
+  const hint=document.getElementById("hint");
+
+  document.getElementById("submitPw").onclick=()=>{
+    const v=(pw.value||"").trim().toLowerCase();
+    if(v==="fart"){
+      openModal(`<h3>Unlocked 💜</h3><p style="white-space:pre-wrap">${escapeHtml(secretFinalMessage)}</p>`,[
+        {label:"Awww ❤️", kind:"primary", onClick:()=>{ closeModal(); state.route="yay"; render(); }}
+      ]);
+    } else {
+      hint.textContent=nicknameHint;
+      showToast("Nope 😤 try again");
+    }
+  };
+  pw.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("submitPw").click(); });
+}
+
+/* ===== Secret modal ===== */
+function openModal(html, buttons){
+  modalContent.innerHTML=html; modalButtons.innerHTML="";
+  buttons.forEach(b=>{
+    const btn=document.createElement("button");
+    btn.textContent=b.label;
+    btn.style.background=b.kind==="primary"?"linear-gradient(135deg,#40c057,#2f9e44)":"rgba(255,255,255,.9)";
+    btn.style.color=b.kind==="primary"?"white":"#222";
+    btn.style.border=b.kind==="primary"?"none":"1px solid rgba(0,0,0,.12)";
+    btn.style.boxShadow=b.kind==="primary"?"0 10px 18px rgba(0,0,0,.10)":"none";
+    btn.onclick=b.onClick;
+    modalButtons.appendChild(btn);
+  });
+  modalOverlay.classList.add("show");
+}
+
+/* ===== Boot ===== */
+render();
+</script>
+</body>
+</html>
